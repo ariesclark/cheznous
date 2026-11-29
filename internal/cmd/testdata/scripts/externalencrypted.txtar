@@ -7,7 +7,7 @@ mkgpgconfig
 exec tar czf $HOME/archive.tar.gz archive
 exec chezmoi add --encrypt $HOME${/}.file $HOME${/}archive.tar.gz
 mkdir www
-cp $CHEZMOISOURCEDIR/encrypted_dot_file.asc www/.file.asc
+cp $CHEZMOISOURCEDIR/encrypted_.file.asc www/.file.asc
 cp $CHEZMOISOURCEDIR/encrypted_archive.tar.gz.asc www/archive.tar.gz.asc
 
 httpd www

@@ -5,7 +5,7 @@ cmp $HOME/.file golden/.file
 # test that chezmoi add uses .chezmoiroot
 symlink $HOME/.symlink -> .file
 exec chezmoi add $HOME${/}.symlink
-cmp $CHEZMOISOURCEDIR/home/symlink_dot_symlink golden/symlink_dot_symlink
+cmp $CHEZMOISOURCEDIR/home/symlink_.symlink golden/symlink_dot_symlink
 
 [!exec:git] skip 'git not found in $PATH'
 [windows] skip 'go-git does not support file:// URLs on windows'

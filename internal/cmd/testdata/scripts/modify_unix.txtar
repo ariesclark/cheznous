@@ -45,7 +45,7 @@ chhome home3/user
 exec chezmoi add $HOME${/}.modify
 exec chezmoi apply
 edit $HOME${/}.modify
-rm $CHEZMOISOURCEDIR/dot_modify
+rm $CHEZMOISOURCEDIR/.modify
 cp home/user/.local/share/chezmoi/modify_dot_modify $CHEZMOISOURCEDIR
 exec chezmoi apply
 cmp $HOME${/}.modify golden/.edited-and-modified

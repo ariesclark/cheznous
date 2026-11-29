@@ -4,8 +4,8 @@ mkhomedir
 stdin golden/yes
 exec chezmoi add --no-tty $HOME${/}.file
 stdout 'adding \.file would remove template attribute, continue'
-cmp $CHEZMOISOURCEDIR/dot_file golden/.file
-! exists $CHEZMOISOURCEDIR/dot_file.tmpl
+cmp $CHEZMOISOURCEDIR/.file golden/.file
+! exists $CHEZMOISOURCEDIR/.file.tmpl
 
 -- golden/.file --
 # contents of .file

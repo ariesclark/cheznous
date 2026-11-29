@@ -17,7 +17,7 @@ import (
 // attributesName is the name of a file that sets attributes of the targets of
 // the files below its directory, so that their source names need no prefix
 // for them.
-const attributesName = ".cheznousattributes"
+const attributesName = cheznousPrefix + "attributes"
 
 // A targetAttribute is an attribute of a target that an attributes file can
 // set.

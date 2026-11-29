@@ -35,16 +35,16 @@ stderr 'the destination directory must be the home directory .* or contain it'
 
 # test that chezmoi add puts a new file in the home directory into the ~ directory
 exec chezmoi add $HOME/.newfile
-cmp $CHEZMOISOURCEDIR/~/dot_newfile $HOME/.newfile
+cmp $CHEZMOISOURCEDIR/~/.newfile $HOME/.newfile
 
 # test that chezmoi add with a destination that contains the home directory puts home files into the ~ directory
 exec chezmoi add --destination $WORK $HOME/.newfile2
-cmp $CHEZMOISOURCEDIR/~/dot_newfile2 $HOME/.newfile2
+cmp $CHEZMOISOURCEDIR/~/.newfile2 $HOME/.newfile2
 ! exists $CHEZMOISOURCEDIR/home
 
 # test that chezmoi add --group puts the group inside the ~ directory
 exec chezmoi add --group (true) $HOME/.groupednew $HOME/.config/groupednew
-cmp $CHEZMOISOURCEDIR/~/(true)/dot_groupednew $HOME/.groupednew
+cmp $CHEZMOISOURCEDIR/~/(true)/.groupednew $HOME/.groupednew
 cmp $CHEZMOISOURCEDIR/~/(true)/dot_config/groupednew $HOME/.config/groupednew
 
 # test that chezmoi add puts a new file outside the home directory outside the ~ directory

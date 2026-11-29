@@ -10,7 +10,7 @@ exec chezmoi init file://$WORK/dotfiles.git
 
 # create a commit
 exec chezmoi add $HOME${/}.file
-exec chezmoi git add dot_file
+exec chezmoi git add .file
 exec chezmoi git commit -- --message 'Add dot_file'
 exec chezmoi git push
 
@@ -24,8 +24,8 @@ cmp $HOME/.file golden/.file
 chhome home/user
 
 # create and push a new commit
-edit $CHEZMOISOURCEDIR/dot_file
-exec chezmoi git -- add dot_file
+edit $CHEZMOISOURCEDIR/.file
+exec chezmoi git -- add .file
 exec chezmoi git -- commit -m 'Update dot_file'
 exec chezmoi git -- push
 
@@ -38,8 +38,8 @@ grep -count=1 '# edited' $HOME/.file
 chhome home/user
 
 # create and push a new commit
-edit $CHEZMOISOURCEDIR/dot_file
-exec chezmoi git -- add dot_file
+edit $CHEZMOISOURCEDIR/.file
+exec chezmoi git -- add .file
 exec chezmoi git -- commit -m 'Update dot_file'
 exec chezmoi git -- push
 

@@ -3,62 +3,62 @@ mksourcedir golden
 
 # test chezmoi add --create
 exec chezmoi add --create $HOME${/}.create
-cmp $CHEZMOISOURCEDIR/create_dot_create golden/create_dot_create
+cmp $CHEZMOISOURCEDIR/create_.create golden/create_dot_create
 
 # test that adding a directory creates a .keep file
 exec chezmoi add --recursive=false $HOME${/}.dir
-exists $CHEZMOISOURCEDIR/dot_dir/.keep
+exists $CHEZMOISOURCEDIR/.dir/.keep
 
 # test adding a file in a directory
 exec chezmoi add $HOME${/}.dir/file
-cmp $CHEZMOISOURCEDIR/dot_dir/file golden/dot_dir/file
+cmp $CHEZMOISOURCEDIR/.dir/file golden/dot_dir/file
 
 # test adding a subdirectory
 exec chezmoi add --exact $HOME${/}.dir/subdir
-cmp $CHEZMOISOURCEDIR/dot_dir/exact_subdir/file golden/dot_dir/exact_subdir/file
+cmp $CHEZMOISOURCEDIR/.dir/exact_subdir/file golden/dot_dir/exact_subdir/file
 
 # test adding an empty file
 exec chezmoi add $HOME${/}.empty
-exists $CHEZMOISOURCEDIR/empty_dot_empty
+exists $CHEZMOISOURCEDIR/empty_.empty
 
 # test adding an executable file
 exec chezmoi add $HOME${/}.executable
-[unix] cmp $CHEZMOISOURCEDIR/executable_dot_executable golden/executable_dot_executable
+[unix] cmp $CHEZMOISOURCEDIR/executable_.executable golden/executable_dot_executable
 [windows] cmp $CHEZMOISOURCEDIR/dot_executable golden/executable_dot_executable
 
 # test adding a private file
 exec chezmoi add $HOME${/}.private
-[unix] cmp $CHEZMOISOURCEDIR/private_dot_private $HOME/.private
+[unix] cmp $CHEZMOISOURCEDIR/private_.private $HOME/.private
 [windows] cmp $CHEZMOISOURCEDIR/dot_private $HOME/.private
 
 # test adding a symlink
 exec chezmoi add $HOME${/}.symlink
-cmp $CHEZMOISOURCEDIR/symlink_dot_symlink golden/symlink_dot_symlink
+cmp $CHEZMOISOURCEDIR/symlink_.symlink golden/symlink_dot_symlink
 
 # test adding a symlink with a separator
 symlink $HOME/.symlink2 -> .dir/subdir/file
 exec chezmoi add $HOME${/}.symlink2
-cmp $CHEZMOISOURCEDIR/symlink_dot_symlink2 golden/symlink_dot_symlink
+cmp $CHEZMOISOURCEDIR/symlink_.symlink2 golden/symlink_dot_symlink
 
 # test adding a symlink with --follow
 symlink $HOME${/}.symlink3 -> .file
 exec chezmoi add --follow $HOME${/}.symlink3
-cmp $CHEZMOISOURCEDIR/dot_symlink3 golden/dot_file
+cmp $CHEZMOISOURCEDIR/.symlink3 golden/dot_file
 
 chhome home2/user
 
 # test that chezmoi add only creates .keep files in empty directories
 mkdir $HOME/.dir/empty_subdir
 exec chezmoi add $HOME${/}.dir
-! exists $CHEZMOISOURCEDIR/dot_dir/.keep
-exists $CHEZMOISOURCEDIR/dot_dir/empty_subdir/.keep
-! exists $CHEZMOISOURCEDIR/dot_dir/non_empty_subdir/.keep
+! exists $CHEZMOISOURCEDIR/.dir/.keep
+exists $CHEZMOISOURCEDIR/.dir/empty_subdir/.keep
+! exists $CHEZMOISOURCEDIR/.dir/non_empty_subdir/.keep
 
 chhome home3/user
 
 # test that chezmoi add respects .chezmoiignore
 exec chezmoi add $HOME${/}.dir
-exists $CHEZMOISOURCEDIR/dot_dir/file
+exists $CHEZMOISOURCEDIR/.dir/file
 stderr 'warning: ignoring .dir/ignore'
 ! exists $CHEZMOISOURCEDIR/dot_dir/ignore
 
@@ -66,13 +66,13 @@ chhome home4/user
 
 # test that chezmoi add does not overwrite an already-added file
 exec chezmoi add $HOME/.file
-cmp $CHEZMOISOURCEDIR/dot_file golden/dot_file
+cmp $CHEZMOISOURCEDIR/.file golden/dot_file
 edit $HOME/.file
-cmp $CHEZMOISOURCEDIR/dot_file golden/dot_file
+cmp $CHEZMOISOURCEDIR/.file golden/dot_file
 
 # test that chezmoi add --force does overwrite an already-added file
 exec chezmoi add --force $HOME/.file
-cmp $CHEZMOISOURCEDIR/dot_file golden/edited_dot_file
+cmp $CHEZMOISOURCEDIR/.file golden/edited_dot_file
 
 chhome home5/user
 
@@ -81,13 +81,13 @@ chhome home5/user
 # mark parent directories as exact
 exec chezmoi add --exact $HOME${/}.parent/child
 # child directory should have exact_ prefix
-exists $CHEZMOISOURCEDIR/dot_parent/exact_child
-cmp $CHEZMOISOURCEDIR/dot_parent/exact_child/file golden/dot_parent/exact_child/file
+exists $CHEZMOISOURCEDIR/.parent/exact_child
+cmp $CHEZMOISOURCEDIR/.parent/exact_child/file golden/dot_parent/exact_child/file
 # parent directory should NOT have exact_ prefix (bug fix verification)
-exists $CHEZMOISOURCEDIR/dot_parent
+exists $CHEZMOISOURCEDIR/.parent
 ! exists $CHEZMOISOURCEDIR/exact_dot_parent
 # parent's other files should NOT be tracked (parent is not exact)
-! exists $CHEZMOISOURCEDIR/dot_parent/other_file
+! exists $CHEZMOISOURCEDIR/.parent/other_file
 
 -- golden/dot_parent/exact_child/file --
 # contents of child file

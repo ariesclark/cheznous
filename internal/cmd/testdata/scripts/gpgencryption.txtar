@@ -7,8 +7,8 @@ mkgpgconfig
 # test that chezmoi add --encrypt encrypts
 cp golden/.encrypted $HOME
 exec chezmoi add --encrypt $HOME${/}.encrypted
-exists $CHEZMOISOURCEDIR/encrypted_dot_encrypted.asc
-grep '-----BEGIN PGP MESSAGE-----' $CHEZMOISOURCEDIR/encrypted_dot_encrypted.asc
+exists $CHEZMOISOURCEDIR/encrypted_.encrypted.asc
+grep '-----BEGIN PGP MESSAGE-----' $CHEZMOISOURCEDIR/encrypted_.encrypted.asc
 
 # test that chezmoi apply decrypts
 rm $HOME/.encrypted
@@ -30,12 +30,12 @@ stderr 'chezmoi: warning: ''encryption'' not set, using gpg configuration. Check
 prependline $CHEZMOICONFIGDIR/chezmoi.toml 'encryption = "gpg"'
 
 # test that chezmoi decrypt decrypts stdin
-stdin $CHEZMOISOURCEDIR${/}encrypted_dot_encrypted.asc
+stdin $CHEZMOISOURCEDIR${/}encrypted_.encrypted.asc
 exec chezmoi decrypt
 cmp stdout golden/.encrypted
 
 # test that chezmoi decrypt decrypts a file
-exec chezmoi decrypt $CHEZMOISOURCEDIR${/}encrypted_dot_encrypted.asc
+exec chezmoi decrypt $CHEZMOISOURCEDIR${/}encrypted_.encrypted.asc
 cmp stdout golden/.encrypted
 
 # test chezmoi encrypt/chezmoi decrypt round trip
@@ -54,7 +54,7 @@ appendline $CHEZMOICONFIGDIR/chezmoi.toml '  suffix = ".gpg"'
 mkdir $HOME/.dir
 cp golden/.encrypted $HOME/.dir
 exec chezmoi add --encrypt $HOME${/}.dir${/}.encrypted
-grep '-----BEGIN PGP MESSAGE-----' $CHEZMOISOURCEDIR/dot_dir/encrypted_dot_encrypted.gpg
+grep '-----BEGIN PGP MESSAGE-----' $CHEZMOISOURCEDIR/.dir/encrypted_.encrypted.gpg
 exec chezmoi edit --apply $HOME${/}.dir${/}.encrypted
 grep '# edited' $HOME/.dir/.encrypted
 

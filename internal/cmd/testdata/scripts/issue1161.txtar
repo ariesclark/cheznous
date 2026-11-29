@@ -1,10 +1,16 @@
 # test that chezmoi does not follow symlinks in the source directory if the file should be ignored
-symlink $CHEZMOISOURCEDIR/.HASH_dot_file -> non_existent_file
+symlink $CHEZMOISOURCEDIR/.git -> non_existent_file
 exec chezmoi status
-rm $CHEZMOISOURCEDIR/.HASH_dot_file
+rm $CHEZMOISOURCEDIR/.git
 exec chezmoi status
 
 # test that chezmoi does follow symlinks in the source directory if the file should not be ignored
+symlink $CHEZMOISOURCEDIR/.file -> non_existent_file
+! exec chezmoi status
+[unix] stderr 'no such file or directory'
+[windows] stderr 'The system cannot find the file specified'
+rm $CHEZMOISOURCEDIR/.file
+exec chezmoi status
 symlink $CHEZMOISOURCEDIR/.chezmoifile -> non_existent_file
 ! exec chezmoi status
 [unix] stderr 'no such file or directory'

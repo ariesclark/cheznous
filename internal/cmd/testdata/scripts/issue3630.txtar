@@ -2,7 +2,7 @@
 chmod 000 $HOME/.dir/private
 exec chezmoi add $HOME${/}.dir
 stderr 'warning: ignoring .dir/private'
-cmp $CHEZMOISOURCEDIR/dot_dir/public/file golden/file
+cmp $CHEZMOISOURCEDIR/.dir/public/file golden/file
 
 -- golden/file --
 # contents of .dir/public/file

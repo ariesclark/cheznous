@@ -1,8 +1,8 @@
 # test that chezmoi status shows just-added-then-modified files
 exec chezmoi add $HOME${/}.file
 edit $HOME/.file
-edit $CHEZMOISOURCEDIR/dot_file
-edit $CHEZMOISOURCEDIR/dot_file
+edit $CHEZMOISOURCEDIR/.file
+edit $CHEZMOISOURCEDIR/.file
 exec chezmoi status
 cmp stdout golden/status
 

@@ -27,8 +27,8 @@ exec git -C $CHEZMOISOURCEDIR show HEAD
 stdout 'Add \.dir/file'
 
 # test that copying a file creates a valid commit message
-cp $CHEZMOISOURCEDIR/executable_dot_file $CHEZMOISOURCEDIR/executable_dot_file2
-mv $CHEZMOISOURCEDIR/executable_dot_file $CHEZMOISOURCEDIR/executable_dot_file3
+cp $CHEZMOISOURCEDIR/executable_.file $CHEZMOISOURCEDIR/executable_.file2
+mv $CHEZMOISOURCEDIR/executable_.file $CHEZMOISOURCEDIR/executable_.file3
 exec git -C $CHEZMOISOURCEDIR config --local diff.renames copies
 exec git -C $CHEZMOISOURCEDIR add .
 exec chezmoi edit $HOME${/}.dir${/}file

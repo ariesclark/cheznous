@@ -70,6 +70,11 @@ const (
 	ignoreName       = Prefix + "ignore"
 	removeName       = Prefix + "remove"
 	scriptsDirName   = Prefix + "scripts"
+
+	cheznousPrefix  = ".cheznous"
+	emacsLockPrefix = ".#"
+	gitDirName      = ".git"
+	keepName        = ".keep"
 )
 
 var (

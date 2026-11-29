@@ -28,16 +28,16 @@ A directory whose name is a Go template pipeline in parentheses is a group. Its 
 
 ```text
 ~/.local/share/chezmoi/
-├── dot_gitconfig.tmpl                     → ~/.gitconfig
+├── .gitconfig.tmpl                        → ~/.gitconfig
 ├── (eq .chezmoi.os `windows`)/
-│   ├── dot_wslconfig                      → ~/.wslconfig, on Windows only
+│   ├── .wslconfig                         → ~/.wslconfig, on Windows only
 │   └── AppData/…                          → ~/AppData/…, on Windows only
 └── (ne .chezmoi.os `windows`)/
-    └── dot_bashrc                         → ~/.bashrc, everywhere but Windows
+    └── .bashrc                            → ~/.bashrc, everywhere but Windows
 ```
 
 * The pipeline uses the same functions and data as any other template. It must print `true` or `false`; anything else is an error. Windows does not allow `"`, `/` or `\` in a file name, so write strings with backticks, as in `` `windows` ``.
-* A group can be at any depth, such as `dot_config/(.work)/`. A group inside another group applies only when both are true.
+* A group can be at any depth, such as `.config/(.work)/`. A group inside another group applies only when both are true.
 * Two groups that are both true cannot give the same target, just as two entries in one directory cannot. Directories with the same name and attributes merge.
 * `.chezmoiignore`, `.chezmoiremove`, `.chezmoiscripts`, `.chezmoitemplates` and `.chezmoiexternal` files in a group apply only when the group is true. `.chezmoidata` is not allowed in a group, so that every condition sees the same data.
 * A group's condition sees the config data, the `.chezmoidata` next to it and above it, and chezmoi's own data such as `.chezmoi.os`. For anything a pipeline cannot express, compute a value in the config template and test it, as in `(.work)`.
@@ -52,7 +52,7 @@ A source directory with a `~` directory at its top describes a whole machine: `~
 ~/.local/share/chezmoi/
 ├── .chezmoidata.yaml                      → read by every apply
 ├── ~/
-│   ├── dot_bashrc                         → ~/.bashrc
+│   ├── .bashrc                            → ~/.bashrc
 │   └── (eq .chezmoi.os `windows`)/…       → groups work inside ~ as anywhere
 └── (eq .chezmoi.os `linux`)/
     └── etc/wsl.conf                       → /etc/wsl.conf
@@ -65,6 +65,17 @@ A source directory with a `~` directory at its top describes a whole machine: `~
 * `~` must be at the top of the source directory, not inside a group.
 * `add` puts a new file from the home directory into `~`, and any other new file outside it.
 * A source directory without a `~` directory works as before.
+
+## Source names
+
+A source name that begins with a dot is the target's name, so `.bashrc` in the source directory is `~/.bashrc`. `dot_bashrc` still works and means the same.
+
+* Prefixes still come first, as in `private_.ssh` or `encrypted_.netrc.age`.
+* These names are not targets: `.chezmoi*` and `.cheznous*`, the special files; `.git`; `.keep`, which `add` makes to keep an empty directory in git; and `.#*`, emacs's lock files. A target with one of these names keeps the `dot_` prefix, as in `dot_keep`.
+* Any other name that begins with a dot is a target, such as a `.gitignore` for the source repository itself, or an editor's swap file. List it in `.chezmoiignore`, or keep it out of the source directory with `.chezmoiroot`.
+* `add`, `chattr` and `import` write the target's name. `add` and `re-add` keep an existing `dot_` name when they change nothing else about it.
+* `.bashrc` and `dot_bashrc` in one directory are an inconsistent state, as with any two sources of one target.
+* A target named `.tmpl` or `.literal` needs the `.literal` suffix, as in `.tmpl.literal`, like any target name that ends in one of those suffixes.
 
 ## `.cheznousattributes`
 

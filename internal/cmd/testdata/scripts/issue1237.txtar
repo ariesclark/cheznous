@@ -2,7 +2,7 @@
 exec chezmoi add ~/.config
 exec chezmoi managed
 cmp stdout golden/managed
-exists $CHEZMOISOURCEDIR/dot_config/.keep
+exists $CHEZMOISOURCEDIR/.config/.keep
 
 -- golden/managed --
 .config

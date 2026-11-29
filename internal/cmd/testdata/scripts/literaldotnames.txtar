@@ -1,0 +1,53 @@
+[!windows] symlink 'home/user/.local/share/chezmoi/.#lock' -> nowhere
+
+# test that chezmoi reads a source name that begins with a dot as the target's name, except for the names it reserves
+exec chezmoi apply --force
+cmp $HOME/.plain golden/.plain
+cmp $HOME/.dir/.file golden/.dir-file
+cmp $HOME/.prefixed golden/.plain
+! exists $HOME/.git
+! exists $HOME/.keep
+exec chezmoi managed
+cmp stdout golden/managed
+
+# test that a dot_ name and a literal name for the same target are inconsistent
+cp golden/.plain $CHEZMOISOURCEDIR/dot_plain
+! exec chezmoi apply --force
+stderr 'inconsistent state'
+rm $CHEZMOISOURCEDIR/dot_plain
+
+# test that chezmoi add writes a literal name, and dot_ only for a reserved name
+cp golden/.plain $HOME/.new
+cp golden/.plain $HOME/.keep
+exec chezmoi add $HOME${/}.new $HOME${/}.keep
+exists $CHEZMOISOURCEDIR/.new
+! exists $CHEZMOISOURCEDIR/dot_new
+exists $CHEZMOISOURCEDIR/dot_keep
+
+# test that chezmoi re-add keeps a dot_ name rather than respelling it
+edit $HOME/.kept
+exec chezmoi re-add
+grep '# edited' $CHEZMOISOURCEDIR/dot_kept
+! exists $CHEZMOISOURCEDIR/.kept
+
+-- golden/.dir-file --
+# contents of .dir/.file
+-- golden/.plain --
+# contents of .plain
+-- golden/managed --
+.dir
+.dir/.file
+.kept
+.plain
+.prefixed
+-- home/user/.local/share/chezmoi/.dir/.file --
+# contents of .dir/.file
+-- home/user/.local/share/chezmoi/.git/HEAD --
+ref: refs/heads/main
+-- home/user/.local/share/chezmoi/.keep --
+-- home/user/.local/share/chezmoi/.plain --
+# contents of .plain
+-- home/user/.local/share/chezmoi/dot_kept --
+# contents of .kept
+-- home/user/.local/share/chezmoi/readonly_.prefixed --
+# contents of .plain

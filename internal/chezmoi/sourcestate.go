@@ -638,6 +638,9 @@ DEST_ABS_PATH:
 			}
 		}
 
+		if oldSourceStateEntry := s.root.Get(targetRelPath); oldSourceStateEntry != nil {
+			keepSourceName(newSourceStateEntry, oldSourceStateEntry)
+		}
 		sourceEntryRelPath := newSourceStateEntry.SourceRelPath()
 
 		entryState, err := actualStateEntry.EntryState()
@@ -697,7 +700,7 @@ DEST_ABS_PATH:
 			continue
 		}
 
-		dotKeepFileRelPath := sourceEntryRelPath.Join(NewSourceRelPath(".keep"))
+		dotKeepFileRelPath := sourceEntryRelPath.Join(NewSourceRelPath(keepName))
 
 		dotKeepFileSourceUpdate := sourceUpdate{
 			entryState: &EntryState{
@@ -1121,7 +1124,7 @@ func (s *SourceState) Read(ctx context.Context, options *ReadOptions) error {
 			// Some programs (notably emacs) use invalid symlinks as lockfiles.
 			// To avoid following them and getting an ENOENT error, check first
 			// if this is an entry that we will ignore anyway.
-			if strings.HasPrefix(fileInfo.Name(), ignorePrefix) && !strings.HasPrefix(fileInfo.Name(), Prefix) {
+			if isIgnoredSourceName(fileInfo.Name()) {
 				return nil
 			}
 			fileInfo, err = s.system.Stat(sourceAbsPath)
@@ -1210,9 +1213,7 @@ func (s *SourceState) Read(ctx context.Context, options *ReadOptions) error {
 			return fs.SkipDir
 		case fileInfo.Name() == VersionName:
 			return s.readVersionFile(sourceAbsPath)
-		case strings.HasPrefix(fileInfo.Name(), Prefix):
-			fallthrough
-		case strings.HasPrefix(fileInfo.Name(), ignorePrefix):
+		case isReservedSourceName(fileInfo.Name()):
 			if fileInfo.IsDir() {
 				return fs.SkipDir
 			}
@@ -2223,6 +2224,29 @@ func (s *SourceState) newScriptTargetStateEntryFunc(
 			},
 			sourceRelPath: sourceRelPath,
 		}, nil
+	}
+}
+
+// keepSourceName gives newSourceStateEntry the source path of
+// oldSourceStateEntry when that is in the same directory and its name means the
+// same, so that adding a target again does not rename its source only to spell
+// the name another way, such as dot_file as .file.
+func keepSourceName(newSourceStateEntry, oldSourceStateEntry SourceStateEntry) {
+	oldSourceRelPath := oldSourceStateEntry.SourceRelPath()
+	if oldSourceRelPath.Dir() != newSourceStateEntry.SourceRelPath().Dir() {
+		return
+	}
+	switch newSourceStateEntry := newSourceStateEntry.(type) {
+	case *SourceStateDir:
+		if oldSourceStateDir, ok := oldSourceStateEntry.(*SourceStateDir); ok &&
+			oldSourceStateDir.attr == newSourceStateEntry.attr {
+			newSourceStateEntry.sourceRelPath = oldSourceRelPath
+		}
+	case *SourceStateFile:
+		if oldSourceStateFile, ok := oldSourceStateEntry.(*SourceStateFile); ok &&
+			oldSourceStateFile.attr == newSourceStateEntry.attr {
+			newSourceStateEntry.sourceRelPath = oldSourceRelPath
+		}
 	}
 }
 

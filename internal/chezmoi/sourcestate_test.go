@@ -40,14 +40,14 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/file",
 					vfst.TestDoesNotExist(),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/subdir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/subdir",
 					vfst.TestDoesNotExist(),
 				),
 			},
@@ -69,11 +69,11 @@ func TestSourceStateAdd(t *testing.T) {
 				vfst.TestPath("/home/user/.local/share/chezmoi/exact_dot_dir",
 					vfst.TestDoesNotExist(),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/file",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .dir/file\n"),
@@ -89,11 +89,11 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/file",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .dir/file\n"),
@@ -127,15 +127,15 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/subdir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/subdir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/subdir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/subdir/file",
 					vfst.TestDoesNotExist(),
 				),
 			},
@@ -149,18 +149,18 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/file",
 					vfst.TestDoesNotExist(),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/subdir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/subdir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/subdir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/subdir/file",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .dir/subdir/file\n"),
@@ -197,7 +197,7 @@ func TestSourceStateAdd(t *testing.T) {
 				"/home/user/.readonly_dir": &vfst.Dir{Perm: 0o555},
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/readonly_dot_readonly_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/readonly_.readonly_dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
@@ -212,7 +212,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_empty",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.empty",
 					vfst.TestDoesNotExist(),
 				),
 			},
@@ -226,7 +226,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/empty_dot_empty",
+				vfst.TestPath("/home/user/.local/share/chezmoi/empty_.empty",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContents(nil),
@@ -242,7 +242,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/executable_dot_executable",
+				vfst.TestPath("/home/user/.local/share/chezmoi/executable_.executable",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .executable\n"),
@@ -258,7 +258,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_executable",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.executable",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .executable\n"),
@@ -275,7 +275,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/create_dot_create",
+				vfst.TestPath("/home/user/.local/share/chezmoi/create_.create",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .create\n"),
@@ -291,7 +291,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.file",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .file\n"),
@@ -310,7 +310,7 @@ func TestSourceStateAdd(t *testing.T) {
 				"/home/user/.local/share/chezmoi/executable_dot_file": "# contents of .file\n",
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.file",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .file\n"),
@@ -348,7 +348,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/private_dot_private",
+				vfst.TestPath("/home/user/.local/share/chezmoi/private_.private",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .private\n"),
@@ -364,7 +364,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_private",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.private",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .private\n"),
@@ -386,7 +386,7 @@ func TestSourceStateAdd(t *testing.T) {
 				},
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/readonly_dot_readonly",
+				vfst.TestPath("/home/user/.local/share/chezmoi/readonly_.readonly",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .readonly\n"),
@@ -402,7 +402,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/symlink_dot_symlink",
+				vfst.TestPath("/home/user/.local/share/chezmoi/symlink_.symlink",
 					vfst.TestModeIsRegular(),
 					vfst.TestContentsString(".dir/subdir/file\n"),
 				),
@@ -422,7 +422,7 @@ func TestSourceStateAdd(t *testing.T) {
 				},
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/symlink_dot_symlink_windows",
+				vfst.TestPath("/home/user/.local/share/chezmoi/symlink_.symlink_windows",
 					vfst.TestModeIsRegular(),
 					vfst.TestContentsString(".dir/subdir/file\n"),
 				),
@@ -438,7 +438,7 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter:       NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_template.tmpl",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.template.tmpl",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("key = {{ .variable }}\n"),
@@ -455,11 +455,11 @@ func TestSourceStateAdd(t *testing.T) {
 				Filter: NewEntryTypeFilter(EntryTypesAll, EntryTypesNone),
 			},
 			tests: []any{
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/file",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/file",
 					vfst.TestModeIsRegular(),
 					vfst.TestModePerm(0o666&^chezmoitest.Umask),
 					vfst.TestContentsString("# contents of .dir/file\n"),
@@ -496,17 +496,17 @@ func TestSourceStateAdd(t *testing.T) {
 			},
 			tests: []any{
 				// Parent directory should NOT have exact_ prefix
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
 				// Target directory should have exact_ prefix
-				vfst.TestPath("/home/user/.local/share/chezmoi/dot_dir/exact_subdir",
+				vfst.TestPath("/home/user/.local/share/chezmoi/.dir/exact_subdir",
 					vfst.TestIsDir(),
 					vfst.TestModePerm(fs.ModePerm&^chezmoitest.Umask),
 				),
-				// Verify that exact_dot_dir does NOT exist (parent should not be exact)
-				vfst.TestPath("/home/user/.local/share/chezmoi/exact_dot_dir",
+				// Verify that exact_.dir does NOT exist (parent should not be exact)
+				vfst.TestPath("/home/user/.local/share/chezmoi/exact_.dir",
 					vfst.TestDoesNotExist(),
 				),
 			},
@@ -1079,8 +1079,10 @@ func TestSourceStateRead(t *testing.T) {
 			name: "symlink_with_attr",
 			root: map[string]any{
 				"/home/user/.local/share/chezmoi": map[string]any{
-					".file":               "# contents of .file\n",
-					"executable_dot_file": &vfst.Symlink{Target: ".file"},
+					"executable_dot_file": &vfst.Symlink{Target: "../file"},
+				},
+				"/home/user/.local/share": map[string]any{
+					"file": "# contents of .file\n",
 				},
 			},
 			expectedSourceState: NewSourceState(
@@ -1108,8 +1110,10 @@ func TestSourceStateRead(t *testing.T) {
 			name: "symlink_script",
 			root: map[string]any{
 				"/home/user/.local/share/chezmoi": map[string]any{
-					".script":    "# contents of .script\n",
-					"run_script": &vfst.Symlink{Target: ".script"},
+					"run_script": &vfst.Symlink{Target: "../script"},
+				},
+				"/home/user/.local/share": map[string]any{
+					"script": "# contents of .script\n",
 				},
 			},
 			expectedSourceState: NewSourceState(
@@ -1588,21 +1592,21 @@ func TestSourceStateRead(t *testing.T) {
 			expectedError: "source state requires chezmoi version 2.3.4 or later, chezmoi is version 1.2.3",
 		},
 		{
-			name: "ignore_dir",
+			name: "ignore_git_dir",
 			root: map[string]any{
 				"/home/user/.local/share/chezmoi": map[string]any{
-					".dir": map[string]any{
-						"file": "# contents of .dir/file\n",
+					".git": map[string]any{
+						"HEAD": "ref: refs/heads/master\n",
 					},
 				},
 			},
 			expectedSourceState: NewSourceState(),
 		},
 		{
-			name: "ignore_file",
+			name: "ignore_keep",
 			root: map[string]any{
 				"/home/user/.local/share/chezmoi": map[string]any{
-					".file": "# contents of .file\n",
+					".keep": "",
 				},
 			},
 			expectedSourceState: NewSourceState(),

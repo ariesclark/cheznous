@@ -97,6 +97,21 @@ type FileAttr struct {
 	Template   bool
 }
 
+// isReservedSourceName returns whether name, as a name in the source state, is
+// not a target: a special name of chezmoi or cheznous, or an ignored name. Any
+// other name that begins with a dot is the target's name, so only these need
+// the dot_ prefix.
+func isReservedSourceName(name string) bool {
+	return strings.HasPrefix(name, Prefix) || strings.HasPrefix(name, cheznousPrefix) || isIgnoredSourceName(name)
+}
+
+// isIgnoredSourceName returns whether the source state ignores name: .git,
+// which git keeps for itself, the .keep that keeps an empty source directory
+// in git, and an emacs lock, which is a symlink to nothing.
+func isIgnoredSourceName(name string) bool {
+	return name == gitDirName || name == keepName || strings.HasPrefix(name, emacsLockPrefix)
+}
+
 // parseDirAttr parses a single directory name in the source state.
 func parseDirAttr(name string) (DirAttr, error) {
 	if name == "" {
@@ -160,7 +175,7 @@ func (da DirAttr) SourceName() string {
 		sourceName += readOnlyPrefix
 	}
 	switch {
-	case strings.HasPrefix(da.TargetName, "."):
+	case isReservedSourceName(da.TargetName):
 		sourceName += dotPrefix + da.TargetName[len("."):]
 	case dirPrefixRegexpFunc().MatchString(da.TargetName):
 		sourceName += literalPrefix + da.TargetName
@@ -372,7 +387,7 @@ func (fa FileAttr) SourceName(encryptedSuffix string) string {
 		sourceName = symlinkPrefix
 	}
 	switch {
-	case strings.HasPrefix(fa.TargetName, "."):
+	case isReservedSourceName(fa.TargetName):
 		sourceName += dotPrefix + fa.TargetName[len("."):]
 	case filePrefixRegexpFunc().MatchString(fa.TargetName):
 		sourceName += literalPrefix + fa.TargetName

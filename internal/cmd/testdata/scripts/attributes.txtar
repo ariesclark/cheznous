@@ -22,7 +22,7 @@ stderr 'readonly is set by \.cheznousattributes:1'
 exists $CHEZMOISOURCEDIR/dot_file
 ! exec chezmoi chattr -- -private $HOME${/}.secrets
 stderr 'private is set by \.cheznousattributes:9'
-exists $CHEZMOISOURCEDIR/dot_secrets
+exists $CHEZMOISOURCEDIR/.secrets
 
 # test that chezmoi re-add leaves out the attributes that .cheznousattributes files set
 chmod 666 $HOME/.file
@@ -34,13 +34,13 @@ cmp $CHEZMOISOURCEDIR/dot_file golden/.file-edited
 
 # test that chezmoi add drops a prefix that a .cheznousattributes file sets, without asking
 exec chezmoi add $HOME/.migrated
-exists $CHEZMOISOURCEDIR/dot_migrated
+exists $CHEZMOISOURCEDIR/.migrated
 ! exists $CHEZMOISOURCEDIR/private_readonly_dot_migrated
 [!windows] mkdir $HOME/.secrets/new
 [!windows] chmod 700 $HOME/.secrets/new
 [!windows] exec chezmoi add $HOME/.secrets/new
-[!windows] exists $CHEZMOISOURCEDIR/dot_secrets/new
-[!windows] ! exists $CHEZMOISOURCEDIR/dot_secrets/private_new
+[!windows] exists $CHEZMOISOURCEDIR/.secrets/new
+[!windows] ! exists $CHEZMOISOURCEDIR/.secrets/private_new
 
 # test that an attribute that a .cheznousattributes file cannot set is an error
 cp golden/invalid $CHEZMOISOURCEDIR/dot_config/.cheznousattributes
@@ -78,6 +78,8 @@ git/ executable
 "dir with space/file" -readonly
 .secrets/**/        private # a pattern that ends in / matches only directories
 .secrets/**         private
+-- home/user/.local/share/chezmoi/.secrets/key --
+# contents of .secrets/key
 -- home/user/.local/share/chezmoi/dir with space/file --
 # contents of dir with space/file
 -- home/user/.local/share/chezmoi/dot_config/.cheznousattributes --
@@ -95,8 +97,6 @@ writable -readonly
 # contents of .later
 -- home/user/.local/share/chezmoi/dot_private --
 # contents of .private
--- home/user/.local/share/chezmoi/dot_secrets/key --
-# contents of .secrets/key
 -- home/user/.local/share/chezmoi/private_readonly_dot_migrated --
 # contents of .migrated
 -- home/user/.local/share/chezmoi/readonly_dot_prefixed --

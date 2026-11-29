@@ -225,7 +225,22 @@ func TestFileAttrLiteral(t *testing.T) {
 		nonCanonical    bool
 	}{
 		{
-			sourceName: "dot_file",
+			sourceName: ".file",
+			fileAttr: FileAttr{
+				TargetName: ".file",
+				Type:       SourceFileTypeFile,
+			},
+		},
+		{
+			sourceName: "dot_git",
+			fileAttr: FileAttr{
+				TargetName: ".git",
+				Type:       SourceFileTypeFile,
+			},
+		},
+		{
+			sourceName:   "dot_file",
+			nonCanonical: true,
 			fileAttr: FileAttr{
 				TargetName: ".file",
 				Type:       SourceFileTypeFile,
