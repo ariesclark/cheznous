@@ -145,6 +145,7 @@ func (c *Config) defaultPreAddFunc(
 // defaultReplaceFunc prompts the user for confirmation if the adding the entry
 // would remove any of the encrypted, private, or template attributes.
 func (c *Config) defaultReplaceFunc(
+	sourceState *chezmoi.SourceState,
 	targetRelPath chezmoi.RelPath,
 	newSourceStateEntry, oldSourceStateEntry chezmoi.SourceStateEntry,
 ) error {
@@ -158,14 +159,16 @@ func (c *Config) defaultReplaceFunc(
 		return nil
 	}
 
+	newAttr := sourceState.TargetFileAttr(newFile.SourceRelPath().Dir(), targetRelPath, newFile.Attr())
+	oldAttr := sourceState.TargetFileAttr(oldFile.SourceRelPath().Dir(), targetRelPath, oldFile.Attr())
 	var removedAttributes []string
-	if !newFile.Attr().Encrypted && oldFile.Attr().Encrypted {
+	if !newAttr.Encrypted && oldAttr.Encrypted {
 		removedAttributes = append(removedAttributes, "encrypted")
 	}
-	if !newFile.Attr().Private && oldFile.Attr().Private {
+	if !newAttr.Private && oldAttr.Private {
 		removedAttributes = append(removedAttributes, "private")
 	}
-	if !newFile.Attr().Template && oldFile.Attr().Template {
+	if !newAttr.Template && oldAttr.Template {
 		removedAttributes = append(removedAttributes, "template")
 	}
 	if len(removedAttributes) == 0 {
@@ -284,7 +287,12 @@ func (c *Config) runAddCmd(cmd *cobra.Command, args []string, sourceState *chezm
 				c.sourceDirAbsPath,
 				chezmoi.NewAbsPath(executable),
 			},
-			ReplaceFunc:      c.defaultReplaceFunc,
+			ReplaceFunc: func(
+				targetRelPath chezmoi.RelPath,
+				newSourceStateEntry, oldSourceStateEntry chezmoi.SourceStateEntry,
+			) error {
+				return c.defaultReplaceFunc(sourceState, targetRelPath, newSourceStateEntry, oldSourceStateEntry)
+			},
 			Template:         c.Add.template,
 			TemplateSymlinks: c.Add.TemplateSymlinks,
 		},

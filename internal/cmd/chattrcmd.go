@@ -171,6 +171,9 @@ func (c *Config) runChattrCmd(cmd *cobra.Command, args []string, sourceState *ch
 		fileRelPath := fileSourceRelPath.RelPath()
 		switch sourceStateEntry := sourceStateEntry.(type) {
 		case *chezmoi.SourceStateDir:
+			if err := m.checkAttributesFileClears(sourceState, parentSourceRelPath, targetRelPath, true); err != nil {
+				return err
+			}
 			relPath := m.modifyDirAttr(sourceStateEntry.Attr()).SourceName()
 			if newBaseNameRelPath := chezmoi.NewRelPath(relPath); newBaseNameRelPath != fileRelPath {
 				oldSourceAbsPath := c.SourceDirAbsPath.Join(parentRelPath, fileRelPath)
@@ -180,6 +183,9 @@ func (c *Config) runChattrCmd(cmd *cobra.Command, args []string, sourceState *ch
 				}
 			}
 		case *chezmoi.SourceStateFile:
+			if err := m.checkAttributesFileClears(sourceState, parentSourceRelPath, targetRelPath, false); err != nil {
+				return err
+			}
 			newAttr := m.modifyFileAttr(sourceStateEntry.Attr())
 			newBaseNameRelPath := chezmoi.NewRelPath(newAttr.SourceName(encryptedSuffix))
 			oldSourceAbsPath := c.SourceDirAbsPath.Join(parentRelPath, fileRelPath)
@@ -222,6 +228,35 @@ func (c *Config) runChattrCmd(cmd *cobra.Command, args []string, sourceState *ch
 		}
 	}
 
+	return nil
+}
+
+// checkAttributesFileClears returns an error if m clears an attribute that an
+// attributes file sets for targetRelPath, a directory when isDir, whose source
+// is in the source directory sourceDirRelPath, because chattr renames only the
+// source entry.
+func (m modifier) checkAttributesFileClears(
+	sourceState *chezmoi.SourceState,
+	sourceDirRelPath chezmoi.SourceRelPath,
+	targetRelPath chezmoi.RelPath,
+	isDir bool,
+) error {
+	for _, attribute := range []struct {
+		name     string
+		modifier boolModifier
+	}{
+		{name: "empty", modifier: m.empty},
+		{name: "executable", modifier: m.executable},
+		{name: "private", modifier: m.private},
+		{name: "readonly", modifier: m.readOnly},
+	} {
+		if attribute.modifier != boolModifierClear {
+			continue
+		}
+		if origin, ok := sourceState.AttributeSetBy(sourceDirRelPath, targetRelPath, isDir, attribute.name); ok {
+			return fmt.Errorf("%s: %s is set by %s", targetRelPath, attribute.name, origin)
+		}
+	}
 	return nil
 }
 

@@ -65,3 +65,26 @@ A source directory with a `~` directory at its top describes a whole machine: `~
 * `~` must be at the top of the source directory, not inside a group.
 * `add` puts a new file from the home directory into `~`, and any other new file outside it.
 * A source directory without a `~` directory works as before.
+
+## `.cheznousattributes`
+
+A `.cheznousattributes` file sets the `readonly`, `private`, `executable` and `empty` attributes of targets, so that their source names need no prefix for them. Each line is a pattern and the attributes it sets, or unsets with `-`:
+
+```text
+# ~/.local/share/chezmoi/~/.cheznousattributes
+**                   readonly
+.ssh/                private     # the directory
+.ssh/**              private
+.local/bin/*         executable
+.config/app/state    -readonly   # a file the app writes
+```
+
+* Patterns match target paths, relative to the file's directory, using [`doublestar.Match`](https://pkg.go.dev/github.com/bmatcuk/doublestar/v4#Match) like `.chezmoiignore`. So `*` matches only at the top, and `**/*.sh` matches at any depth. `#` starts a comment.
+* A pattern with whitespace or `#` in it goes in double quotes, as in `"AppData/Roaming/GitHub CLI/config.yml" -readonly`. Like [`.gitattributes`](https://git-scm.com/docs/gitattributes), it uses backslash escapes, here those of a [Go string](https://go.dev/ref/spec#String_literals), such as `\"` and `\\`.
+* A file applies to the files in its directory and below it. When several lines decide the same attribute, the last one wins, and a file in a deeper directory comes after the ones above it, as with [`.gitattributes`](https://git-scm.com/docs/gitattributes).
+* A prefix in a file's name always wins, so `-readonly` cannot make a `readonly_` file writable; remove the prefix instead.
+* A file in a group applies only to the group's files, and a file outside `~` does not apply inside it.
+* A pattern that ends in `/` matches only directories, as in `.gitignore`. Any other pattern matches only files, as in `.gitattributes`, so `**` does not make directories read-only.
+* The attributes apply where their prefix could: `readonly`, `private` and `executable` to files, `create_` files and `modify_` scripts; `empty` to files and `create_` files; and `readonly` and `private` to directories. They do not apply to scripts, symlinks or externals.
+* `add` and `re-add` leave out a prefix that an attributes file sets, and drop it from a file or directory that already has it. `chattr` cannot remove an attribute that an attributes file sets, and says which line sets it.
+* `.cheznousattributes` is a template, with or without `.tmpl`, like `.chezmoiignore`.

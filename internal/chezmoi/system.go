@@ -191,11 +191,13 @@ func WalkSourceDir(system System, sourceDirAbsPath AbsPath, walkFunc WalkFunc) e
 // source directory. More negative values are visited first. Entries with the
 // same order are visited alphabetically. The default order is zero.
 var sourceDirEntryOrder = map[string]int{
-	VersionName:        -3,
-	dataName + ".json": -2,
-	dataName + ".toml": -2,
-	dataName + ".yaml": -2,
-	TemplatesDirName:   -1,
+	VersionName:                     -3,
+	dataName + ".json":              -2,
+	dataName + ".toml":              -2,
+	dataName + ".yaml":              -2,
+	TemplatesDirName:                -1,
+	attributesName:                  -1,
+	attributesName + TemplateSuffix: -1,
 }
 
 // walkSourceDirHelper is a helper function for WalkSourceDir.

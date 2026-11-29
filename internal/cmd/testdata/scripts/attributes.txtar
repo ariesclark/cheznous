@@ -1,0 +1,103 @@
+# test that chezmoi apply sets the attributes from .cheznousattributes files
+exec chezmoi apply --force
+cmpmod 444 $HOME/.file
+cmpmod 444 $HOME/-early
+cmpmod 666 $HOME/.later
+cmpmod 444 $HOME/.prefixed
+cmpmod 666 $HOME/.config/writable
+cmpmod 444 $HOME/.config/other
+cmpmod 666 $HOME/.grouped
+cmpmod 666 $HOME/'dir with space'/file
+[!windows] cmpmod 555 $HOME/.config/git/hooks/hook
+[!windows] cmpmod 400 $HOME/.private
+[!windows] cmpmod 700 $HOME/.secrets
+[!windows] cmpmod 400 $HOME/.secrets/key
+[!windows] cmpmod 755 $HOME/.config
+exists $HOME/.empty
+exec chezmoi verify
+
+# test that chezmoi chattr refuses to remove an attribute that a .cheznousattributes file sets
+! exec chezmoi chattr -- -readonly $HOME${/}.file
+stderr 'readonly is set by \.cheznousattributes:1'
+exists $CHEZMOISOURCEDIR/dot_file
+! exec chezmoi chattr -- -private $HOME${/}.secrets
+stderr 'private is set by \.cheznousattributes:9'
+exists $CHEZMOISOURCEDIR/dot_secrets
+
+# test that chezmoi re-add leaves out the attributes that .cheznousattributes files set
+chmod 666 $HOME/.file
+edit $HOME/.file
+chmod 444 $HOME/.file
+exec chezmoi re-add
+cmp $CHEZMOISOURCEDIR/dot_file golden/.file-edited
+! exists $CHEZMOISOURCEDIR/readonly_dot_file
+
+# test that chezmoi add drops a prefix that a .cheznousattributes file sets, without asking
+exec chezmoi add $HOME/.migrated
+exists $CHEZMOISOURCEDIR/dot_migrated
+! exists $CHEZMOISOURCEDIR/private_readonly_dot_migrated
+[!windows] mkdir $HOME/.secrets/new
+[!windows] chmod 700 $HOME/.secrets/new
+[!windows] exec chezmoi add $HOME/.secrets/new
+[!windows] exists $CHEZMOISOURCEDIR/dot_secrets/new
+[!windows] ! exists $CHEZMOISOURCEDIR/dot_secrets/private_new
+
+# test that an attribute that a .cheznousattributes file cannot set is an error
+cp golden/invalid $CHEZMOISOURCEDIR/dot_config/.cheznousattributes
+! exec chezmoi apply --force
+stderr 'dot_config/\.cheznousattributes:2: exact: not an attribute that \.cheznousattributes can set'
+
+# test that an attribute that a directory has no prefix for is an error in a pattern for directories
+cp golden/invalid-dir $CHEZMOISOURCEDIR/dot_config/.cheznousattributes
+! exec chezmoi apply --force
+stderr 'dot_config/\.cheznousattributes:1: executable: not an attribute of a directory'
+
+-- golden/.file-edited --
+# contents of .file
+# edited
+-- golden/invalid --
+writable -readonly
+other    exact
+-- golden/invalid-dir --
+git/ executable
+-- home/user/.local/share/chezmoi/(true)/.cheznousattributes --
+.grouped -readonly
+.file    -readonly # .file is outside the group, so this does not apply to it
+-- home/user/.local/share/chezmoi/(true)/dot_grouped --
+# contents of .grouped
+-- home/user/.local/share/chezmoi/-early --
+# contents of -early, which sorts before .cheznousattributes
+-- home/user/.local/share/chezmoi/.cheznousattributes --
+**                  readonly
+.later              -readonly # a later line wins
+.prefixed           -readonly
+.config/git/hooks/* executable
+.private            private
+.migrated           private
+.empty              empty
+"dir with space/file" -readonly
+.secrets/**/        private # a pattern that ends in / matches only directories
+.secrets/**         private
+-- home/user/.local/share/chezmoi/dir with space/file --
+# contents of dir with space/file
+-- home/user/.local/share/chezmoi/dot_config/.cheznousattributes --
+writable -readonly
+-- home/user/.local/share/chezmoi/dot_config/git/hooks/hook --
+#!/bin/sh
+-- home/user/.local/share/chezmoi/dot_config/other --
+# contents of .config/other
+-- home/user/.local/share/chezmoi/dot_config/writable --
+# contents of .config/writable
+-- home/user/.local/share/chezmoi/dot_empty --
+-- home/user/.local/share/chezmoi/dot_file --
+# contents of .file
+-- home/user/.local/share/chezmoi/dot_later --
+# contents of .later
+-- home/user/.local/share/chezmoi/dot_private --
+# contents of .private
+-- home/user/.local/share/chezmoi/dot_secrets/key --
+# contents of .secrets/key
+-- home/user/.local/share/chezmoi/private_readonly_dot_migrated --
+# contents of .migrated
+-- home/user/.local/share/chezmoi/readonly_dot_prefixed --
+# contents of .prefixed

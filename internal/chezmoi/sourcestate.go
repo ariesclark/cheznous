@@ -194,6 +194,7 @@ type SourceState struct {
 	encryption              Encryption
 	ignore                  *PatternSet
 	remove                  *PatternSet
+	attributeRules          []attributeRule
 	interpreters            map[string]Interpreter
 	httpClient              *http.Client
 	logger                  *slog.Logger
@@ -600,6 +601,7 @@ DEST_ABS_PATH:
 				Empty:      true,
 				Template:   options.Template,
 			}
+			fileAttr = s.sourceFileAttr(parentSourceRelPath, targetRelPath, fileAttr)
 			sourceRelPath := parentSourceRelPath.Join(NewSourceRelPath(fileAttr.SourceName(s.encryption.EncryptedSuffix())))
 			newSourceStateEntry = &SourceStateFile{
 				attr:          fileAttr,
@@ -1195,6 +1197,8 @@ func (s *SourceState) Read(ctx context.Context, options *ReadOptions) error {
 			return s.addPatterns(s.ignore, sourceAbsPath, parentSourceRelPath)
 		case fileInfo.Name() == removeName || fileInfo.Name() == removeName+TemplateSuffix:
 			return s.addPatterns(s.remove, sourceAbsPath, parentSourceRelPath)
+		case fileInfo.Name() == attributesName || fileInfo.Name() == attributesName+TemplateSuffix:
+			return s.addAttributes(sourceAbsPath, parentSourceRelPath)
 		case fileInfo.Name() == scriptsDirName:
 			scriptsDirSourceStateEntries, err := s.readScriptsDir(ctx, sourceAbsPath)
 			if err != nil {
@@ -1226,7 +1230,7 @@ func (s *SourceState) Read(ctx context.Context, options *ReadOptions) error {
 			if s.Ignore(targetRelPath) {
 				return fs.SkipDir
 			}
-			sourceStateDir := s.newSourceStateDir(sourceAbsPath, sourceRelPath, dirAttr)
+			sourceStateDir := s.newSourceStateDir(sourceAbsPath, sourceRelPath, dirAttr, targetRelPath)
 			addSourceStateEntries(targetRelPath, sourceStateDir)
 			if dirAttr.External {
 				sourceStateEntries, err := s.readExternalDir(sourceAbsPath, sourceRelPath, targetRelPath, dirAttr)
@@ -2223,9 +2227,14 @@ func (s *SourceState) newScriptTargetStateEntryFunc(
 }
 
 // newSourceStateDir returns a new SourceStateDir.
-func (s *SourceState) newSourceStateDir(absPath AbsPath, sourceRelPath SourceRelPath, dirAttr DirAttr) *SourceStateDir {
+func (s *SourceState) newSourceStateDir(
+	absPath AbsPath,
+	sourceRelPath SourceRelPath,
+	dirAttr DirAttr,
+	targetRelPath RelPath,
+) *SourceStateDir {
 	targetStateDir := &TargetStateDir{
-		perm: dirAttr.perm() &^ s.umask,
+		perm: s.targetDirAttr(sourceRelPath.Dir(), targetRelPath, dirAttr).perm() &^ s.umask,
 	}
 	return &SourceStateDir{
 		origin:           SourceStateOriginAbsPath(absPath),
@@ -2250,6 +2259,7 @@ func (s *SourceState) newSourceStateDirEntry(
 		Private:    isPrivate(fileInfo),
 		ReadOnly:   isReadOnly(fileInfo),
 	}
+	dirAttr = s.sourceDirAttr(parentSourceRelPath, targetRelPath, dirAttr)
 	sourceRelPath := parentSourceRelPath.Join(NewSourceRelDirPath(dirAttr.SourceName()))
 	return &SourceStateDir{
 		attr:          dirAttr,
@@ -2286,9 +2296,11 @@ func (s *SourceState) newSourceStateFile(
 	var targetStateEntryFunc TargetStateEntryFunc
 	switch fileAttr.Type {
 	case SourceFileTypeCreate:
-		targetStateEntryFunc = s.newCreateTargetStateEntryFunc(sourceRelPath, fileAttr, contentsFunc)
+		targetFileAttr := s.TargetFileAttr(sourceRelPath.Dir(), targetRelPath, fileAttr)
+		targetStateEntryFunc = s.newCreateTargetStateEntryFunc(sourceRelPath, targetFileAttr, contentsFunc)
 	case SourceFileTypeFile:
-		targetStateEntryFunc = s.newFileTargetStateEntryFunc(sourceRelPath, fileAttr, contentsFunc)
+		targetFileAttr := s.TargetFileAttr(sourceRelPath.Dir(), targetRelPath, fileAttr)
+		targetStateEntryFunc = s.newFileTargetStateEntryFunc(sourceRelPath, targetFileAttr, contentsFunc)
 	case SourceFileTypeModify:
 		// If the target has an extension, determine if it indicates an
 		// interpreter to use.
@@ -2297,9 +2309,11 @@ func (s *SourceState) newSourceStateFile(
 			// For modify scripts, the script extension is not considered part
 			// of the target name, so remove it.
 			targetRelPath = targetRelPath.Slice(0, targetRelPath.Len()-len(extension)-1)
-			targetStateEntryFunc = s.newModifyTargetStateEntryFunc(sourceRelPath, fileAttr, contentsFunc, &interpreter)
+			targetFileAttr := s.TargetFileAttr(sourceRelPath.Dir(), targetRelPath, fileAttr)
+			targetStateEntryFunc = s.newModifyTargetStateEntryFunc(sourceRelPath, targetFileAttr, contentsFunc, &interpreter)
 		} else {
-			targetStateEntryFunc = s.newModifyTargetStateEntryFunc(sourceRelPath, fileAttr, contentsFunc, nil)
+			targetFileAttr := s.TargetFileAttr(sourceRelPath.Dir(), targetRelPath, fileAttr)
+			targetStateEntryFunc = s.newModifyTargetStateEntryFunc(sourceRelPath, targetFileAttr, contentsFunc, nil)
 		}
 	case SourceFileTypeRemove:
 		targetStateEntryFunc = s.newAbsentTargetStateEntryFunc()
@@ -2340,6 +2354,7 @@ func (s *SourceState) newSourceStateFileEntryFromFile(
 	actualStateFile *ActualStateFile,
 	fileInfo fs.FileInfo,
 	parentSourceRelPath SourceRelPath,
+	targetRelPath RelPath,
 	options *AddOptions,
 ) (*SourceStateFile, error) {
 	fileAttr := FileAttr{
@@ -2383,6 +2398,7 @@ func (s *SourceState) newSourceStateFileEntryFromFile(
 	if len(contents) == 0 {
 		fileAttr.Empty = true
 	}
+	fileAttr = s.sourceFileAttr(parentSourceRelPath, targetRelPath, fileAttr)
 	if options.Encrypt {
 		contents, err = s.encryption.Encrypt(contents)
 		if err != nil {
@@ -3125,7 +3141,7 @@ func (s *SourceState) sourceStateEntry(
 	case *ActualStateDir:
 		return s.newSourceStateDirEntry(actualStateEntry, fileInfo, parentSourceRelPath, targetRelPath, options), nil
 	case *ActualStateFile:
-		return s.newSourceStateFileEntryFromFile(actualStateEntry, fileInfo, parentSourceRelPath, options)
+		return s.newSourceStateFileEntryFromFile(actualStateEntry, fileInfo, parentSourceRelPath, targetRelPath, options)
 	case *ActualStateSymlink:
 		return s.newSourceStateFileEntryFromSymlink(actualStateEntry, fileInfo, parentSourceRelPath, options)
 	default:

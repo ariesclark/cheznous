@@ -110,7 +110,12 @@ func (c *Config) runMackupAddCmd(cmd *cobra.Command, args []string, sourceState 
 			Filter:       chezmoi.NewEntryTypeFilter(chezmoi.EntryTypesAll, chezmoi.EntryTypesNone),
 			OnIgnoreFunc: c.defaultOnIgnoreFunc,
 			PreAddFunc:   c.defaultPreAddFunc,
-			ReplaceFunc:  c.defaultReplaceFunc,
+			ReplaceFunc: func(
+				targetRelPath chezmoi.RelPath,
+				newSourceStateEntry, oldSourceStateEntry chezmoi.SourceStateEntry,
+			) error {
+				return c.defaultReplaceFunc(sourceState, targetRelPath, newSourceStateEntry, oldSourceStateEntry)
+			},
 		},
 	)
 }

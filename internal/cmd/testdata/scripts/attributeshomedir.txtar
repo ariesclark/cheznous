@@ -1,0 +1,22 @@
+# test that a .cheznousattributes file in ~ applies to the home directory, and one outside ~ does not
+exec chezmoi apply --force
+cmpmod 444 $HOME/.homefile
+cmpmod 666 $HOME/.other
+
+# test that both apply the same way when the destination contains the home directory
+chmod 666 $HOME/.homefile
+exec chezmoi apply --force --destination $WORK
+cmpmod 444 $HOME/.homefile
+cmpmod 666 $HOME/.other
+cmpmod 444 $WORK/etc/file
+
+-- home/user/.local/share/chezmoi/.cheznousattributes --
+** readonly
+-- home/user/.local/share/chezmoi/etc/file --
+# contents of etc/file
+-- home/user/.local/share/chezmoi/~/.cheznousattributes --
+.homefile readonly
+-- home/user/.local/share/chezmoi/~/dot_homefile --
+# contents of .homefile
+-- home/user/.local/share/chezmoi/~/dot_other --
+# contents of .other
