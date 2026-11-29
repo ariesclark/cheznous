@@ -24,12 +24,12 @@ exists $CHEZMOISOURCEDIR/empty_.empty
 # test adding an executable file
 exec chezmoi add $HOME${/}.executable
 [unix] cmp $CHEZMOISOURCEDIR/executable_.executable golden/executable_dot_executable
-[windows] cmp $CHEZMOISOURCEDIR/dot_executable golden/executable_dot_executable
+[windows] cmp $CHEZMOISOURCEDIR/.executable golden/executable_dot_executable
 
 # test adding a private file
 exec chezmoi add $HOME${/}.private
 [unix] cmp $CHEZMOISOURCEDIR/private_.private $HOME/.private
-[windows] cmp $CHEZMOISOURCEDIR/dot_private $HOME/.private
+[windows] cmp $CHEZMOISOURCEDIR/.private $HOME/.private
 
 # test adding a symlink
 exec chezmoi add $HOME${/}.symlink
